@@ -14,8 +14,15 @@ from src.fmmax.config import FMMaxConfig
 from src.metarcwa.config import MetaRCWAConfig
 from src.s4.config import S4Config
 
+from examples.model_square import model as default_square_model
+from metarcwa import Model 
 
-def run_square_convergence(config: Config, output_directory: Path, *, study_name: str) -> None:
+
+def run_square_convergence(config: Config, 
+                           output_directory: Path, 
+                           *, 
+                           study_name: str,
+                           model: Model = default_square_model) -> None:
     """Run the square convergence sweep and save its CSV and plot."""
     backends = {
         "fmmax": ("FMMax", "x", "#0072B2"),
