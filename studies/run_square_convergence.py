@@ -101,7 +101,7 @@ def run_square_convergence(config: Config,
 
     ax.set_xlabel(r"Actual number of retained Fourier harmonics, $N_h$")
     ax.set_ylabel(r"$R_s$")
-    ax.set_title(f"{study_name}\nSquare-particle s-polarised reflectance convergence with fourier basis")
+    ax.set_title(f"{study_name}\nSquare-particle s-polarised reflectance convergence with fourier basis (nx=ny={config.nx})")
     ax.grid(True)
     ax.legend()
     fig.tight_layout()
