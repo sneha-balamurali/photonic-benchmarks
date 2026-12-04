@@ -43,7 +43,7 @@ class S4Config:
 
     # S4-specific formulation settings
     polarization_decomposition: bool = True 
-    polarization_basis: str = "Default"
+    polarization_basis: str = "Jones"
 
     # S4-specific geometry discretisation settings
     discretized_epsilon: bool = True
