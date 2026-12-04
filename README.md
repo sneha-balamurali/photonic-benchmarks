@@ -1,89 +1,69 @@
 # Photonic Benchmarks
 
-A Python research framework under development for comparing rigorous
-coupled-wave analysis (RCWA) solvers using a shared physical model and
-numerical configuration.
+A Python framework under development for comparing rigorous
+coupled-wave analysis (RCWA) solvers using a shared physical model, numerical settings and output conventions. 
 
-Supported backends:
+The current benchmark compares:
 
 - [FMMax](https://github.com/facebookresearch/fmmax)
 - [S4](https://web.stanford.edu/group/fan/S4/)
 - [MetaRCWA](https://github.com/RodionovSA/metarcwa)
 
-The working example is a Fourier-order convergence study for a periodic square
-particle. Each adapter returns total reflectance and transmittance for separate
-s- and p-polarized incident plane waves.
-
-## Repository Layout
-
-- [src](src)
-  - [benchmark.py](src/benchmark.py)
-    - Runs all three backends
-  - [config.py](src/config.py)
-    - Shared numerical configuration
-  - [config.yaml](src/config.yaml)
-    - Numerical settings for the examples
-  - [fmmax](src/fmmax)
-    - Contains FMMax configuration and simulation adapters
-  - [s4](src/s4)
-    - S4 configuration, geometry and simulation adapters
-  - [metarcwa](src/metarcwa)
-    - MetaRCWA configuration and simulation adapters
-- [examples](examples)
-  - [model_square.py](examples/model_square.py)
-    - Example physical model which is constructed in Python using MetaRCWA model objects.
-- [studies](studies)
-  - [square_convergence.py](studies/square_convergence.py)
-- [outputs](outputs)
-  - Saved reference CSVs and plots
-- [archive](archive)
-  - Earlier implementations, notebooks and tests
-
+The initial case is a periodic array of square-particle particles between two homogeneous layers. The solver adapter return total reflectance and transmittance for separate s- and p-polarised incident plane waves. The studies vary the number of retained Fourier harmonics, the real-space sampling resolution and the Fourier-factorisation formulations. 
 
 ## Setup
 
-Developed using Python 3.12. Install the locked Python dependencies with
+The development environment uses Ubuntu 22.04 under WSL 2, Linux x86-64, CPython 3.12.16 and uv 0.13.7. 
+
+From the repository root, install the locked Python dependencies:
+
 ```bash
 uv sync --locked
 ```
 
-S4 requires separate [installation](https://web.stanford.edu/group/fan/S4/install.html). It is not installed by `uv sync`. The development
-environment used a custom Python 3.12 S4 extension.
+[`uv.lock`](uv.lock) records the Python package version and Git revisions, including FMMax, MetaRCWA, and its MetaShapes and DisperTorch dependencies.
 
-## Run
+### S4
 
-From the repository root:
+The 3-solver benchmark also requires a seperate S4 installation. The development environment uses a locally patched `S4 1.1+benchmark.2` wheel for CPython 3.12 on Linux x86-64, linked against system OpenBLAS, FFTW, and CHOLMOD. The exact patch and build recipe are still being prepared for a new install test. See the [installation notes](docs/current_status.md#installation-limitation) for the current status. 
+
+If you already have the compatible S4 wheel, install it into `.venv` after syncing:
 
 ```bash
-uv run python -m studies.square_convergence
+uv pip install --python .venv/bin/python --no-deps /path/to/s4-1.1+benchmark.2-cp312-cp312-linux_x86_64.whl
+.venv/bin/python -c "import S4, fmmax, metarcwa"
 ```
 
-- Physical model: `examples/model_square.py`
-- Numerical settings: `src/config.yaml`
-- Study: `studies/square_convergence.py`
+An exact `uv sync`, including `uv sync --locked` can remove the seperately installed S4 wheel.
 
-The study overrides YAML `m` and `n`, sweeping `m=n` from 1 through 10.
-For a quicker check, shorten that list in the study script.
+## Run the square convergence study
 
-Results are saved after the sweep finishes:
+For a first run, use Sampled Direct with the original square-particle model.
 
-```text
-outputs/square/square_convergence.csv
-outputs/square/square_convergence.png
+1. In [`src/config.yaml`](src/config.yaml), set `nx=ny=96`, use `float64` on the CPU and select circular truncation. The study sweeps `m=n` from 1 through 10.
+2. Set the adapter formulations as indicated below in the respective solvers config file. The launcher supplies the study titles and output path. The adapter defaults select the formulations used in the calculation.
+
+| Run | S4 `discretized_epsilon` | S4 `polarization_decomposition` | S4 `polarization_basis` | FMMax `formulation` | MetaRCWA `factorization` |
+|---|---|---|---|---|---|
+| Analytic Direct | `False` | `False` | `"Default"` | `"fft"` | `None` |
+| Sampled Direct | `True` | `False` | `"Default"` | `"fft"` | `None` |
+| Sampled Jones | `True` | `True` | `"Jones"` | `"jones"` | `Factorization(method="Jones")` |
+| Sampled Normal | `True` | `True` | `"Normal"` | `"normal"` | `Factorization(method="Normal")` |
+| Sampled Pol | `True` | `True` | `"Default"` | `"pol"` | `Factorization(method="Pol")` |
+
+3. In [`studies/factorisation/sampled_direct.py`](studies/factorisation/sampled_direct.py) choose a fresh output directory such as `outputs/factorisation/direct/sampled_new/` to preserve the saved references results if you wish.
+
+4. From the repository root, run:
+```bash
+ .venv/bin/python -m studies.factorisation.sampled_direct
 ```
+The study then saves `square_convergence.csv` and `square_convergence.png.` The CSV records `Rs`, `Rp`, `Ts`, `Tp`, the requested and retained harmonic counts, and the formulation settings. The plot shows `Rs` against the actual number of retained harmonics.
 
-Existing files with those names are overwritten.
+The 96 x 96 setting controls the material raster in FMMax and MetaRCWA. S4 uses its own discretisation settings which you can control in the S4 config file. The solvers also interpret harmonic requests differently, so for comparisons at a matched basis, you should the retained harmonic pairs directly.
 
-## Current Example and Results
-
-The reference model is a periodic array of square particles embedded in a layered dielectric structure.
+## Reference benchmark
 
 ![layered structure_with_square_particle](images/model_square_figure.svg)
-
-**Figure 1:** Geometry of the periodic square-particle benchmark. The structure repeats every 180 nm along both in-plane directions. A 20 nm homogeneous layer precedes an 80 nm patterned layer containing a centred
-60 nm × 60 nm square particle.
-
-The model in [`examples/model_square.py`](examples/model_square.py) contains:
 
 | Property | Value |
 |---|---|
@@ -98,12 +78,35 @@ The model in [`examples/model_square.py`](examples/model_square.py) contains:
 | Incidence angles | θ = 0 rad, φ = 0 rad |
 
 All materials are lossless and nondispersive. The incidence and
-transmission media are semi-infinite.
+transmission media are semi-infinite. The [original model](examples/model_square.py) and the [zero contrast control](examples/model_square_uniform.py) use the same geometry. But in the control, the square and its background both have relative permittivity of 2.25.
 
-![Square-particle Fourier convergence](outputs/square/square_convergence.png)
+## Curent Findings
 
-**Figure 2:** Total s-polarized reflectance at a free-space wavelength of 500 nm and normal incidence, plotted against each solver's actual retained Fourier-order count. FMMax and MetaRCWA use a fixed 96 × 96 spatial grid; S4 represents the rectangle analytically. The saved [CSV](outputs/square/square_convergence.csv) shows similar FMMax and MetaRCWA reflectance values, with S4 systematically lower over the tested range.
+![Sampled Direct convergence for the square-particle benchmark](outputs/factorisation/direct/sampled_2/square_convergence.png)
 
-## Project Status
+*Sampled Direct at 500 nm and normal incidence. FMMax and MetaRCWA use
+the same 96 × 96 raster, while S4 uses its own internal sampling grid.
+S4 predicts slightly lower reflectance over the tested harmonic range.*
 
-This project is a work in progress. The square-particle benchmark is the currently tested workflow; support for additional models, reusable studies and further numerical validation is under development.
+- **Original offset.** S4 predicts slightly lower reflectance than FMMax and MetaRCWA for the patterned square on the original raster.
+- **Real-space sampling.** At 49 identical harmonic pairs, changing the FMMax and MetaRCWA raster to sample at pixel centres reduced the Direct reflectance gap from about **0.04089 to 0.00012 percentage points**. The test identifies how the square boundary is sampled as the main source of the Direct offset at that basis.
+- **Zero-contrast control.** All five formulation sweeps were flat at R_s $\approx$ 0.01485315, within $2\times10^{-10}$ of the thin-film reference. MetaRCWA consistently gave a slightly higher value within that tolerance.
+- **Fourier factorisation.** The studies compare Analytic Direct, Sampled Direct, Sampled Pol, Sampled Normal, and Sampled Jones. Matching the formulation families changes the finite-order results, and a residual gap remains on the original raster. Each solver constructs its interface treatment separately. How much of the Pol, Normal, and Jones gap remains after correcting the raster is still open.
+
+See the [discrepancy investigation](docs/square_discrepancy.md) and [current status](docs/current_status.md) for the study history, open questions, and memory limitations.
+## Architecture
+
+![rough_architecture](/images/architecture.svg)
+
+### Repository Layout
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| [`examples/`](examples/) | Physical models for the original square and zero-contrast control |
+| [`src/`](src/) | Shared configuration and solver adapters |
+| [`studies/`](studies/) | Convergence, factorisation, and real-space resolution studies |
+| [`outputs/`](outputs/) | Saved CSVs and figures |
+| [`docs/`](docs/) | Investigation notes and project status |
+| [`archive/`](archive/) | Earlier benchmarks, notebooks, and tests |
