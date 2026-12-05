@@ -1,5 +1,14 @@
 # Photonic Benchmarks
 
+## Contents:
+- [Overview](/README.md#overview)
+- [Setup](/README.md#setup)
+- [First Run Guide](/README.md#run-the-square-convergence-study)
+- [Geometry used in the example studies](/README.md#reference-benchmark)
+- [Current Findings](/README.md#curent-findings)
+- [Framework Layout](/README.md#architecture)
+
+## Overview
 A Python framework under development for comparing rigorous
 coupled-wave analysis (RCWA) solvers using a shared physical model, numerical settings and output conventions. 
 
@@ -98,9 +107,7 @@ See the [discrepancy investigation](docs/square_discrepancy.md) and [current sta
 
 ![rough_architecture](/images/architecture.svg)
 
-### Repository Layout
-
-## Repository layout
+### Repository layout
 
 | Path | Contents |
 |---|---|

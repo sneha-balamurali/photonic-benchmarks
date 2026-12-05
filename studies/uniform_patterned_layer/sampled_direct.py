@@ -19,7 +19,7 @@ def main() -> None:
     run_square_convergence(
         config,
         output_directory,
-        study_name="Uniform patterned layer - Analytic Direct",
+        study_name="Uniform patterned layer - Sampled Direct",
         model=model,
     )
 

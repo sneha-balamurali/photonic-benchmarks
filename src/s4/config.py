@@ -42,11 +42,11 @@ class S4Config:
     lattice_truncation: str
 
     # S4-specific formulation settings
-    polarization_decomposition: bool = True 
-    polarization_basis: str = "Jones"
+    polarization_decomposition: bool = False    
+    polarization_basis: str = "Default"
 
     # S4-specific geometry discretisation settings
-    discretized_epsilon: bool = True
+    discretized_epsilon: bool = False
     discretization_resolution: int = 8
 
     def __post_init__(self) -> None:

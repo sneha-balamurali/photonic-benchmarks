@@ -27,6 +27,9 @@ The working tree also contains a completed 384 x 384 Sampled Pol
 
 ## Next Steps
 
+- Finish thin film derivation section of square discrepancy
+- Check if I have been using the S4 discretisation resolution correctly and how if it changes the results if it gets changed.
+
 ## Installation limitation
 `uv sync --locked` installs the locked Python dependencies. S4 is a separately installed, locally patched `1.1+benchmark.2` wheel for CPython 3.12 on Linux x86-64, linked against system OpenBLAS, FFTW, and CHOLMOD. The patch and build recipe still need to be captured and tested from a fresh clone. An exact uv sync can remove the separately installed wheel.
 

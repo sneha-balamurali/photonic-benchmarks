@@ -5,8 +5,8 @@ dtype: float64
 device: cpu
 
 # Real-space samples along lattice vectors a1 and a2
-nx: 576
-ny: 576
+nx: 192
+ny: 192
 
 # Maximum harmonic indices along a1 and a2
 m: 2

@@ -56,7 +56,7 @@ class FMMaxConfig:
     @classmethod
     def from_config(cls,
                     config: Config,
-                    formulation: str = "jones") -> "FMMaxConfig":
+                    formulation: str = "fft") -> "FMMaxConfig":
         """
         Create a configuration from a common Config.
         """
