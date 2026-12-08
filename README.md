@@ -90,6 +90,7 @@ All materials are lossless and nondispersive. The incidence and
 transmission media are semi-infinite. The [original model](examples/model_square.py) and the [zero contrast control](examples/model_square_uniform.py) use the same geometry. But in the control, the square and its background both have relative permittivity of 2.25.
 
 ## Curent Findings
+See the [discrepancy investigation](docs/square_discrepancy.md) and [current status](docs/current_status.md) for more detailed analysis, study history, open questions, and memory limitations.
 
 ![Sampled Direct convergence for the square-particle benchmark](outputs/factorisation/direct/sampled_2/square_convergence.png)
 
@@ -98,11 +99,9 @@ the same 96 × 96 raster, while S4 uses its own internal sampling grid.
 S4 predicts slightly lower reflectance over the tested harmonic range.*
 
 - **Original offset.** S4 predicts slightly lower reflectance than FMMax and MetaRCWA for the patterned square on the original raster.
-- **Real-space sampling.** At 49 identical harmonic pairs, changing the FMMax and MetaRCWA raster to sample at pixel centres reduced the Direct reflectance gap from about **0.04089 to 0.00012 percentage points**. The test identifies how the square boundary is sampled as the main source of the Direct offset at that basis.
+- **Real-space sampling.** At 81 identical retained harmonic pairs, refining the FMMax and MetaRCWA raster from 48 × 48 to 576 × 576 reduced the absolute Sampled Direct reflectance gap from S4 from about 0.08156 to 0.00501 percentage points. This suggests that real-space sampling contributes substantially to the discrepancy for this square-particle benchmark.
 - **Zero-contrast control.** All five formulation sweeps were flat at R_s $\approx$ 0.01485315, within $2\times10^{-10}$ of the thin-film reference. MetaRCWA consistently gave a slightly higher value within that tolerance.
 - **Fourier factorisation.** The studies compare Analytic Direct, Sampled Direct, Sampled Pol, Sampled Normal, and Sampled Jones. Matching the formulation families changes the finite-order results, and a residual gap remains on the original raster. Each solver constructs its interface treatment separately. How much of the Pol, Normal, and Jones gap remains after correcting the raster is still open.
-
-See the [discrepancy investigation](docs/square_discrepancy.md) and [current status](docs/current_status.md) for the study history, open questions, and memory limitations.
 ## Architecture
 
 ![rough_architecture](/images/architecture.svg)
