@@ -107,4 +107,5 @@ $T_s = T_p = 1-R_s \approx 0.985146849959248$.
 
 ## Next experiments
 
-1. Figure out how the S4 discretisation resolution setting works and then see if changing it does anything.
+1. Do study for pixel centred grid, does this produce a similar shift across all factorisation approaches?
+2. Figure out how the S4 discretisation resolution setting works and then see if changing it does anything.
